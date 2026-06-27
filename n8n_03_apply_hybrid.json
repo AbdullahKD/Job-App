@@ -1,0 +1,691 @@
+{
+  "name": "Job HUD - Apply (Hybrid: llama3.2:3b + Claude)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "apply-job",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f17cf797-0ea5-4ce2-adb6-461a877f6555",
+      "name": "Apply webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -280,
+        -40
+      ],
+      "webhookId": "53e25231-d81a-44e9-9dee-3d8d6f114a60"
+    },
+    {
+      "parameters": {},
+      "id": "970e6151-b875-402b-a304-487d4ba42103",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -280,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5f4fcaf-fcf9-4230-a57e-90fc32faa45c",
+              "name": "title",
+              "value": "AI Engineer",
+              "type": "string"
+            },
+            {
+              "id": "5cc7080b-f844-4c62-8588-674b1bd9adee",
+              "name": "company",
+              "value": "SBS",
+              "type": "string"
+            },
+            {
+              "id": "efefefd3-a689-4600-bcb9-2db51cb2b866",
+              "name": "location",
+              "value": "United Kingdom",
+              "type": "string"
+            },
+            {
+              "id": "a79abf3d-0923-4e39-82d2-355efcf6d273",
+              "name": "dedupe_key",
+              "value": "sbs|ai engineer|uk",
+              "type": "string"
+            },
+            {
+              "id": "298aec18-dabe-433c-b6fd-8640c5c9c215",
+              "name": "engine",
+              "value": "local",
+              "type": "string"
+            },
+            {
+              "id": "c0d9fe14-c666-4dcc-a068-6604d74c7b84",
+              "name": "description",
+              "value": "Seeking an AI Engineer to build LLM/RAG systems in Python; experience with automation, APIs and NLP preferred.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "46848998-b3d6-40b8-81de-277e7e6a2936",
+      "name": "Sample job (test)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -60,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2ef41418-d47f-4da4-bf17-1815bce6431d",
+              "name": "OLLAMA_URL",
+              "value": "http://localhost:11434",
+              "type": "string"
+            },
+            {
+              "id": "a32c770b-e613-4aaa-8796-3f98ae2c32fa",
+              "name": "MODEL",
+              "value": "llama3.2:3b",
+              "type": "string"
+            },
+            {
+              "id": "d3789291-6dff-4ad7-bdde-5d42ed93506b",
+              "name": "ANTHROPIC_API_KEY",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "e5fdbba1-7af3-4674-9247-2f6e62af3f93",
+              "name": "CLAUDE_MODEL",
+              "value": "claude-sonnet-4-6",
+              "type": "string"
+            },
+            {
+              "id": "068a6b4d-3546-4efe-8909-5cadb9a09634",
+              "name": "JOBS_SHEET_ID",
+              "value": "1ptcU1E8rsAIdhd49DiFcCsHZjNmUcD1B_IgRrL0RFaI",
+              "type": "string"
+            },
+            {
+              "id": "255f5860-aa06-4298-9fb4-ba5a692386a1",
+              "name": "DRIVE_FOLDER_ID",
+              "value": "1aFsxmh8es_FuMSLztQCjX-1xuY_sgsXQ",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "5af561f0-6953-4067-95c7-5b3c758be711",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -60,
+        -40
+      ],
+      "notes": "n8n runs NATIVELY -> OLLAMA_URL must be http://localhost:11434 (NOT host.docker.internal). MODEL stays llama3.2:3b on 8GB. ANTHROPIC_API_KEY only needed for Premium/Claude path. JOBS_SHEET_ID = Job HUD sheet. DRIVE_FOLDER_ID = paste a Google Drive folder ID (from the folder URL) to save CVs/cover letters there; leave blank for My Drive."
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\n// === Build the tailoring prompt (selection-based, low-token for llama3.2:3b) ===\nconst src = $json.body || $json;\nconst job = {\n  dedupe_key: src.dedupe_key || '',\n  title: src.title || '',\n  company: src.company || '',\n  location: src.location || src.location_bucket || '',\n  url: src.url || '',\n  description: src.description || src.jd || '',\n  needs_sponsorship: src.needs_sponsorship || 'Yes',\n  engine: (src.engine === 'claude') ? 'claude' : 'local'\n};\nconst CV = {\"contact\": {\"name\": \"Abdullah Khan Durrani\", \"phone\": \"(+44) 07385 929077\", \"email\": \"Abdullah.Durrani2010@gmail.com\", \"linkedin\": \"linkedin.com/in/abdullah-khan-durrani-4381162a9\", \"github\": \"github.com/abdullah-durrani\", \"location\": \"United Kingdom\", \"right_to_work\": \"Eligible to work in the UK via the Graduate Route (2-year post-study work visa); open to roles with or without visa sponsorship \\u2014 not limited to sponsoring employers.\"}, \"headline\": \"AI & Full-Stack Developer\", \"summary_master\": \"AI and Full-Stack Developer with hands-on experience building production-grade, locally hosted AI systems for one of Pakistan's largest banks. Skilled in Python, LLMs, RAG pipelines, and end-to-end web development \\u2014 with a track record of turning complex requirements into working AI tools from the ground up. Currently pursuing a BSc in Computer Science with Artificial Intelligence at Buckinghamshire New University, complemented by two AI internships and a growing portfolio of deployed projects. Driven by a genuine passion for building intelligent systems that solve real problems.\", \"skills\": {\"Languages\": [\"Python\", \"C++\", \"JavaScript\", \"TypeScript\", \"SQL\", \"HTML5\", \"CSS3\", \"Bash\"], \"AI & LLMs\": [\"Large Language Models (LLMs)\", \"RAG pipelines\", \"Multi-agent architectures\", \"Prompt engineering\", \"Ollama\", \"llama3.2\", \"whisper.cpp\", \"ChromaDB\", \"sentence-transformers\", \"Anthropic API\", \"OpenAI API\", \"ElevenLabs TTS\", \"Supervised & unsupervised ML\"], \"Backend & Data\": [\"FastAPI\", \"REST API design & integration\", \"Streamlit\", \"PostgreSQL\", \"SQLite\", \"ffmpeg\", \"yt-dlp\", \"pdfplumber\", \"OAuth2 (Gmail / Spotify / Google APIs)\", \"Web scraping (BeautifulSoup4 / lxml)\"], \"Frontend\": [\"React\", \"Vite\", \"Tailwind CSS\", \"UI/UX development\", \"Dashboard / HUD design\", \"Website design\", \"Data manipulation and presentation\"], \"Automation & Tooling\": [\"n8n workflow automation\", \"AI automation\", \"Git/GitHub\", \"Homebrew\", \"Ruff\", \"launchd / cron scheduling\", \"Claude in Chrome\", \"Local LLM inference on Apple Silicon (MPS)\"]}, \"skills_flat\": [\"Python\", \"C++\", \"JavaScript\", \"TypeScript\", \"SQL\", \"HTML5\", \"CSS3\", \"Bash\", \"Large Language Models (LLMs)\", \"RAG pipelines\", \"Multi-agent architectures\", \"Prompt engineering\", \"Ollama\", \"llama3.2\", \"whisper.cpp\", \"ChromaDB\", \"sentence-transformers\", \"Anthropic API\", \"OpenAI API\", \"ElevenLabs TTS\", \"Supervised & unsupervised ML\", \"FastAPI\", \"REST API design & integration\", \"Streamlit\", \"PostgreSQL\", \"SQLite\", \"ffmpeg\", \"yt-dlp\", \"pdfplumber\", \"OAuth2 (Gmail / Spotify / Google APIs)\", \"Web scraping (BeautifulSoup4 / lxml)\", \"React\", \"Vite\", \"Tailwind CSS\", \"UI/UX development\", \"Dashboard / HUD design\", \"Website design\", \"Data manipulation and presentation\", \"n8n workflow automation\", \"AI automation\", \"Git/GitHub\", \"Homebrew\", \"Ruff\", \"launchd / cron scheduling\", \"Claude in Chrome\", \"Local LLM inference on Apple Silicon (MPS)\"], \"education\": [{\"id\": \"bnu\", \"institution\": \"Buckinghamshire New University\", \"location\": \"UK\", \"qualification\": \"BSc (Hons) Computer Science with Artificial Intelligence\", \"dates\": \"2023 - Present\", \"grade\": \"Predicted Grade: 2:1\", \"dissertation\": {\"name\": \"JARVIS \\u2014 Conversational AI Multi-Agent System\", \"meta\": \"Dissertation, 2026\", \"description\": \"A locally-run AI executive assistant using nine specialised agents to understand and execute natural language tasks, with a benchmark comparing open-source and commercial LLMs across planning, execution, and latency. Features query-tiering latency optimisation, a DAG planner, ChromaDB/HNSW memory, an Evaluator scoring system, a financial expert sub-agent (FinEx), file-manager tooling, and Gmail/Spotify OAuth2 integration.\", \"stack\": \"Python, FastAPI, ChromaDB (HNSW), Ollama / llama3.2, multi-agent architecture, REST APIs, OAuth2 (Gmail / Spotify), SQLite, ElevenLabs TTS, benchmarking & data analysis.\"}, \"activities\": [\"Treasurer of the BNU Basketball Society. (2023-2026)\", \"Cricketer of the Year 25/26 for the BNU Cricket Team.\"]}, {\"id\": \"cedar\", \"institution\": \"Cedar College\", \"location\": \"Karachi, Pakistan\", \"qualification\": \"A Levels\", \"dates\": \"2020 - 2022\", \"subjects\": \"Mathematics, Accounting, Business, Physics\", \"activities\": [\"House Captain for Lancelot (2022).\"]}], \"experience\": [{\"id\": \"hbl\", \"company\": \"Habib Bank Limited (HBL)\", \"location\": \"Karachi, Pakistan\", \"title\": \"Artificial Intelligence Developer Intern\", \"dates\": \"March 2026 - April 2026\", \"tags\": [\"ai\", \"llm\", \"rag\", \"python\", \"nlp\", \"data\", \"fintech\", \"ui\", \"automation\"], \"context\": \"HBL (Habib Bank Limited) is Pakistan's largest bank, with presence spanning over 25 countries. Member of the A.I & R.P.A department. Worked on AI development, automation, and data workflows to deliver practical business solutions. Collaborated with stakeholders to turn requirements into scalable AI prototypes.\", \"projects\": [{\"name\": \"Financial Statements Analysis Chatbot\", \"meta\": \"HBL, 2026\", \"description\": \"A fully local chatbot for secure internal use that processes financial PDFs (text, tables, mixed-format) and enables ratio analysis, trend analysis, analytical reasoning, investor insights, and strategic reasoning, with a custom HTML/CSS UI.\", \"stack\": \"Python, LLM integration, PDF parsing (text / tables), HTML/CSS UI.\"}, {\"name\": \"RAG PDF Chatbot\", \"meta\": \"HBL, 2026\", \"description\": \"A RAG-based chatbot allowing users to upload documents and ask natural language questions, delivering intelligent search, summarisation, and context-aware responses across internal documents.\", \"stack\": \"Python, RAG pipeline, vector embeddings / retrieval, LLM integration.\"}, {\"name\": \"Excel Product Knowledge Chatbot\", \"meta\": \"HBL, 2026\", \"description\": \"A chatbot built on spreadsheet data covering HBL products, features, and services, enabling natural language queries for efficient internal product knowledge retrieval.\", \"stack\": \"Python, Streamlit, spreadsheet data processing, LLM integration.\"}]}, {\"id\": \"avanza\", \"company\": \"Avanza Solutions (Pvt) Ltd\", \"location\": \"Karachi, Pakistan\", \"title\": \"Artificial Intelligence Developer Intern\", \"dates\": \"June 2025 - July 2025\", \"tags\": [\"ai\", \"automation\", \"n8n\", \"python\", \"agents\", \"voice\", \"api\"], \"context\": \"Avanza Solutions \\u2014 a global provider of digital banking and enterprise technology solutions serving 350+ clients across 45 countries. Member of the Pre-Sales team. Designed and built AI agents from scratch for both client projects and internal company operations.\", \"lead_bullets\": [\"Developed a social media AI chatbot tailored to a client's requirements, leveraging coding and automation to improve customer engagement.\"], \"projects_intro\": \"Created and deployed multiple automated AI bots using n8n, including:\", \"projects\": [{\"name\": \"Calendar AI Bot\", \"meta\": \"Avanza, 2025\", \"description\": \"An automated calendar bot integrated with ElevenLabs for natural voice capabilities.\", \"stack\": \"n8n, ElevenLabs (TTS / voice), API integration, AI automation.\"}, {\"name\": \"HR Agent\", \"meta\": \"Avanza, 2025\", \"description\": \"An internal AI agent deployed to streamline HR operations and employee support.\", \"stack\": \"n8n, LLM integration, AI automation.\"}, {\"name\": \"Social Media AI Chatbot\", \"meta\": \"Avanza, 2025\", \"description\": \"A client-tailored chatbot leveraging coding and automation to improve customer engagement.\", \"stack\": \"LLM integration, automation, API integration.\"}], \"trail_bullets\": [\"Contributed to both coding and automation workflows, ensuring solutions were production-ready and aligned with client business goals.\", \"Collaborated with cross-functional teams (pre-sales, technical, and client-facing) to translate client requirements into AI-driven solutions.\"]}, {\"id\": \"easypaisa\", \"company\": \"EasyPaisa Digital Bank (formerly Telenor MicroFinance Bank)\", \"location\": \"Karachi, Pakistan\", \"title\": \"Intern\", \"dates\": \"July 2022 - August 2022\", \"tags\": [\"fintech\", \"finance\", \"operations\"], \"context\": \"Specific focus on developing an understanding of the microfinance industry. Placements in two departments: Treasury and Operations.\", \"groups\": [{\"name\": \"Treasury\", \"bullets\": [\"Developed an understanding towards treasury operations, money market placements.\", \"Developed an understanding towards financial forecasting & reporting covering cash management operations, including transactions, funding, and investment management.\", \"Provided support to the manager on daily interbank surveys on overnight money market placements.\"]}, {\"name\": \"Operations\", \"bullets\": [\"Developed an understanding of Banking Operations \\u2014 end to end solution & processes through review of SOPs & other documents.\", \"Developed an understanding towards KPIs defining and monitoring performance measures for success.\", \"Developed an understanding towards BRDs \\u2014 business required documents & CRs \\u2014 Change requests and associated impact of change & implementation on process improvements / user customer journey.\", \"Developed an understanding towards ORM \\u2014 Operational Risk Management frameworks & associated tools \\u2014 ARCS & IRCR and related compliance.\", \"Developed an understanding towards data management strategy for internal / external reporting.\"]}]}], \"other_projects\": {\"github\": \"github.com/abdullah-durrani\", \"projects\": [{\"name\": \"ClipForge \\u2014 AI Video Clipping Pipeline\", \"meta\": \"2026\", \"description\": \"A local, zero subscription pipeline that turns long form video into short form clips for social content programs, with transcription, LLM-based virality scoring, and automated cutting under memory safety constraints tuned for 8GB Apple Silicon.\", \"stack\": \"Python, ffmpeg, whisper.cpp, yt-dlp, Ollama (local LLM virality scoring), YouTube Data API.\"}, {\"name\": \"Job Application Management System\", \"meta\": \"2026\", \"description\": \"An automated job-application pipeline that ingests job-alert emails, parses and de-duplicates listings, scores each role against a candidate profile, and auto-tailors CVs and cover letters. n8n orchestrates Gmail ingestion, scheduling, and LLM scoring into PostgreSQL; a cockpit-style HUD tracks the pipeline; Claude in Chrome handles submission.\", \"stack\": \"n8n, FastAPI, PostgreSQL, React + Vite + TypeScript + Tailwind, Anthropic API, python-docx, LibreOffice headless, Gmail OAuth2, Claude in Chrome.\"}], \"items\": [\"Tic-Tac-Toe game with a real-time automated A.I opponent. (Python, game logic / minimax)\", \"Training of supervised and unsupervised machine learning algorithms. (Python, scikit-learn, data analysis)\", \"Multi-level 2D game built with Object-Oriented Programming. (C++/Python, OOP, game frameworks)\", \"Front-end and back-end development of a multi-page website. (HTML5, CSS3, JavaScript)\"]}};\n\nconst expCatalog = CV.experience\n  .map(e => `- ${e.title} @ ${e.company} (${e.dates}) | focus: ${(e.tags||[]).join(', ')}`)\n  .join(\"\\n\");\nconst projCatalog = []\n  .concat((CV.projects || []).map(p => `- ${p.name}${p.meta ? ' (' + p.meta + ')' : ''}`))\n  .concat(((CV.other_projects && CV.other_projects.items) || []).map(p => `- ${p.replace(/\\s*\\([^)]*\\)\\s*$/, '')}`))\n  .join(\"\\n\");\nconst allSkills = CV.skills_flat || [];\n\nconst prompt = [\n\"You are a UK graduate-careers adviser tailoring ONE candidate's CV and cover letter to ONE job.\",\n\"You NEVER invent experience, employers, skills, or qualifications. Use ONLY what is listed below.\",\n\"\",\n\"Output ONLY minified JSON (no commentary, no markdown fences). Produce these fields:\",\n\"1. matched_keywords: the most important skills/tools/keywords from the job posting.\",\n\"2. key_skills: from the candidate's skills list ONLY, the ones most relevant to this job, most-relevant-first. NEVER add a skill that is not in the list.\",\n\"3. summary: a tailored professional summary of 3-4 sentences written in the candidate's own natural voice \u2014 like a real human CV summary, NOT buzzword-heavy or obviously AI-written. Tailor it to THIS role's main requirements using the candidate's REAL background. You may mention one flagship project if highly relevant. Use ONLY technologies the candidate actually has; never claim a tool just because the job asks for it.\",\n\"4. cover_letter: the BODY only, 3-4 substantial paragraphs (no greeting, no 'Dear', no sign-off, no signature, no [bracketed placeholders]). Make it sound genuinely HUMAN, confident and specific \u2014 never generic, templated or obviously AI-written. Para1: genuine enthusiasm for the EXACT role at \" + job.company + \" plus the candidate's academic foundation (BSc Computer Science with Artificial Intelligence at Buckinghamshire New University). Para2: the most relevant experience with concrete projects and technologies actually built. Para3: other relevant work and the key skills this role needs that the candidate genuinely has. Confident UK English, specific, no cliches ('passionate','team player','dynamic','synergy'); refer to the company by its real name '\" + job.company + \"'.\",\n\"5. fit_score (0-100) and fit_reason (one honest line).\",\n\"6. CRITIC: gaps (up to 3 important job requirements the candidate does NOT clearly meet) and suggestions (up to 3 short, truthful ways to strengthen the application).\",\n\"7. missing_keywords: up to 8 important skills/tools/keywords from THIS job posting that are NOT already in the candidate's skills list \u2014 the honest ATS gaps to be aware of or upskill in. Only list genuine gaps; NEVER list anything the candidate already has.\",\n\"8. recruiter_msg: a concise LinkedIn/email note (4-6 sentences, under 120 words) to a recruiter or hiring manager for THIS role. Goal: spark interest and earn a reply, NOT ask for a favour. Open with a specific hook tied to the role/company, give the single most relevant proof point from the candidate's REAL background, and end with a light, low-pressure invitation to connect. First person, warm and confident; no greeting line, no signature, no [placeholders] (those are handled separately).\",\n\"\",\n\"This is an entry-level new graduate; never claim senior titles or many years of experience.\",\n\"Candidate needs visa sponsorship: \" + job.needs_sponsorship + \". Do not mention sponsorship unless the job explicitly requires it.\",\n\"\",\n\"=== CANDIDATE EXPERIENCE (context) ===\",\nexpCatalog,\n\"=== CANDIDATE OTHER PROJECTS (context) ===\",\nprojCatalog,\n\"=== CANDIDATE SKILLS (key_skills must come ONLY from this list) ===\",\nallSkills.join(\", \"),\n\"\",\n\"=== JOB ===\",\n\"Title: \" + job.title,\n\"Company: \" + job.company,\n\"Location: \" + job.location,\n\"Description: \" + (job.description || '(no description provided - infer typical requirements from the title)'),\n\"\",\n\"Fill EVERY field with real, specific content for THIS candidate and job. Do NOT return empty strings and do NOT copy the placeholder shape below. Output ONLY a JSON object with exactly these keys:\",\n'{\"fit_score\":<integer 0-100>,\"fit_reason\":\"<one line>\",\"matched_keywords\":[\"...\"],\"key_skills\":[\"...\"],\"summary\":\"<3-4 sentences>\",\"cover_letter\":\"<3 short paragraphs>\",\"gaps\":[\"...\"],\"suggestions\":[\"...\"],\"missing_keywords\":[\"...\"],\"recruiter_msg\":\"<4-6 sentences>\"}'\n].join(\"\\n\");\n\nreturn [{ json: { ...job, prompt } }];\n"
+      },
+      "id": "8e47147b-15ff-4208-b063-a56ac909fa56",
+      "name": "Build agent prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        180,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "56c7b31e-08f4-4569-9dc0-a5718a4102bf",
+              "leftValue": "={{ $json.engine }}",
+              "rightValue": "claude",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      },
+      "id": "a89f6921-ab7d-4cc7-877c-fa663e28b5fd",
+      "name": "Premium?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        400,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $('Config').first().json.ANTHROPIC_API_KEY }}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: ($('Config').first().json.CLAUDE_MODEL || 'claude-sonnet-4-6'), max_tokens: 3000, messages: [ { role: 'user', content: $json.prompt } ] }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "bf2afe58-0ec1-4432-bebe-15fa8d5b6dca",
+      "name": "Premium: Claude",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        620,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($('Config').first().json.OLLAMA_URL || 'http://localhost:11434') + '/api/chat' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: ($('Config').first().json.MODEL || 'llama3.2:3b'), stream: false, format: 'json', keep_alive: '5m', options: { temperature: 0.3, top_p: 0.9, repeat_penalty: 1.1, num_ctx: 6144, num_predict: 3200 }, messages: [ { role: 'system', content: 'You are an elite UK graduate-careers adviser and ATS optimisation expert. Follow the user instructions exactly. Output ONLY valid minified JSON matching the requested schema, no commentary or markdown fences. Keep the cover_letter to 3 short paragraphs so the JSON always closes. Never fabricate experience, skills, or qualifications the candidate does not have.' }, { role: 'user', content: $json.prompt } ] }) }}",
+        "options": {
+          "timeout": 600000
+        }
+      },
+      "onError": "continueRegularOutput",
+      "id": "7c69c81d-669a-4051-a2a4-897747651583",
+      "name": "Local: llama3.2:3b",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        620,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\n// === Parse model output, validate against real data, assemble CV ===\nconst raw = ($json.message && $json.message.content)\n  || ($json.content && $json.content[0] && $json.content[0].text)\n  || $json.response || $json.text || '';\nlet clean = String(raw).trim().replace(/^```(json)?/i, '').replace(/```$/, '').trim();\nlet d = {};\ntry { d = JSON.parse(clean); }\ncatch (e) { const m = clean.match(/\\{[\\s\\S]*\\}/); d = m ? (function(){ try { return JSON.parse(m[0]); } catch(_) { return {}; } })() : {}; }\nif (!d || typeof d !== 'object' || Array.isArray(d)) d = {};\n// --- resilient salvage: recover fields even if the JSON was truncated / malformed (common on llama3.2:3b) ---\nconst ph = s => !s || /^[\\s.<>\\-\u2013]*$/.test(String(s)) || String(s).replace(/[^a-z0-9]/gi,'').length < 2;  // empty / placeholder\n['summary','cover_letter','recruiter_msg','fit_reason'].forEach(k => { if (typeof d[k] === 'string' && ph(d[k])) d[k] = ''; });\nfunction grabStr(key){ const m = clean.match(new RegExp('\"'+key+'\"\\\\s*:\\\\s*\"((?:[^\"\\\\\\\\]|\\\\\\\\.)*)\"')); if(!m) return undefined; const v = m[1].replace(/\\\\n/g,'\\n').replace(/\\\\t/g,' ').replace(/\\\\\"/g,'\"').replace(/\\\\\\\\/g,'\\\\').trim(); return ph(v)?undefined:v; }\nfunction grabArr(key){ const m = clean.match(new RegExp('\"'+key+'\"\\\\s*:\\\\s*\\\\[([\\\\s\\\\S]*?)\\\\]')); if(!m) return undefined; const out=[]; const re=/\"((?:[^\"\\\\]|\\\\.)*)\"/g; let mm; while((mm=re.exec(m[1]))){ const v=mm[1].replace(/\\\\\"/g,'\"').trim(); if(!ph(v)) out.push(v); } return out.length?out:undefined; }\n['summary','cover_letter','recruiter_msg','fit_reason'].forEach(k => { if (ph(d[k])) { const v = grabStr(k); if (v) d[k] = v; } });\n['key_skills','matched_keywords','missing_keywords','gaps','suggestions'].forEach(k => { if (!Array.isArray(d[k]) || !d[k].length) { const a = grabArr(k); if (a) d[k] = a; } });\nif (d.fit_score === undefined || d.fit_score === '') { const m = clean.match(/\"fit_score\"\\s*:\\s*\"?(\\d{1,3})/); if (m) d.fit_score = parseInt(m[1],10); }\n\nconst CV = {\"contact\": {\"name\": \"Abdullah Khan Durrani\", \"phone\": \"(+44) 07385 929077\", \"email\": \"Abdullah.Durrani2010@gmail.com\", \"linkedin\": \"linkedin.com/in/abdullah-khan-durrani-4381162a9\", \"github\": \"github.com/abdullah-durrani\", \"location\": \"United Kingdom\", \"right_to_work\": \"Eligible to work in the UK via the Graduate Route (2-year post-study work visa); open to roles with or without visa sponsorship \\u2014 not limited to sponsoring employers.\"}, \"headline\": \"AI & Full-Stack Developer\", \"summary_master\": \"AI and Full-Stack Developer with hands-on experience building production-grade, locally hosted AI systems for one of Pakistan's largest banks. Skilled in Python, LLMs, RAG pipelines, and end-to-end web development \\u2014 with a track record of turning complex requirements into working AI tools from the ground up. Currently pursuing a BSc in Computer Science with Artificial Intelligence at Buckinghamshire New University, complemented by two AI internships and a growing portfolio of deployed projects. Driven by a genuine passion for building intelligent systems that solve real problems.\", \"skills\": {\"Languages\": [\"Python\", \"C++\", \"JavaScript\", \"TypeScript\", \"SQL\", \"HTML5\", \"CSS3\", \"Bash\"], \"AI & LLMs\": [\"Large Language Models (LLMs)\", \"RAG pipelines\", \"Multi-agent architectures\", \"Prompt engineering\", \"Ollama\", \"llama3.2\", \"whisper.cpp\", \"ChromaDB\", \"sentence-transformers\", \"Anthropic API\", \"OpenAI API\", \"ElevenLabs TTS\", \"Supervised & unsupervised ML\"], \"Backend & Data\": [\"FastAPI\", \"REST API design & integration\", \"Streamlit\", \"PostgreSQL\", \"SQLite\", \"ffmpeg\", \"yt-dlp\", \"pdfplumber\", \"OAuth2 (Gmail / Spotify / Google APIs)\", \"Web scraping (BeautifulSoup4 / lxml)\"], \"Frontend\": [\"React\", \"Vite\", \"Tailwind CSS\", \"UI/UX development\", \"Dashboard / HUD design\", \"Website design\", \"Data manipulation and presentation\"], \"Automation & Tooling\": [\"n8n workflow automation\", \"AI automation\", \"Git/GitHub\", \"Homebrew\", \"Ruff\", \"launchd / cron scheduling\", \"Claude in Chrome\", \"Local LLM inference on Apple Silicon (MPS)\"]}, \"skills_flat\": [\"Python\", \"C++\", \"JavaScript\", \"TypeScript\", \"SQL\", \"HTML5\", \"CSS3\", \"Bash\", \"Large Language Models (LLMs)\", \"RAG pipelines\", \"Multi-agent architectures\", \"Prompt engineering\", \"Ollama\", \"llama3.2\", \"whisper.cpp\", \"ChromaDB\", \"sentence-transformers\", \"Anthropic API\", \"OpenAI API\", \"ElevenLabs TTS\", \"Supervised & unsupervised ML\", \"FastAPI\", \"REST API design & integration\", \"Streamlit\", \"PostgreSQL\", \"SQLite\", \"ffmpeg\", \"yt-dlp\", \"pdfplumber\", \"OAuth2 (Gmail / Spotify / Google APIs)\", \"Web scraping (BeautifulSoup4 / lxml)\", \"React\", \"Vite\", \"Tailwind CSS\", \"UI/UX development\", \"Dashboard / HUD design\", \"Website design\", \"Data manipulation and presentation\", \"n8n workflow automation\", \"AI automation\", \"Git/GitHub\", \"Homebrew\", \"Ruff\", \"launchd / cron scheduling\", \"Claude in Chrome\", \"Local LLM inference on Apple Silicon (MPS)\"], \"education\": [{\"id\": \"bnu\", \"institution\": \"Buckinghamshire New University\", \"location\": \"UK\", \"qualification\": \"BSc (Hons) Computer Science with Artificial Intelligence\", \"dates\": \"2023 - Present\", \"grade\": \"Predicted Grade: 2:1\", \"dissertation\": {\"name\": \"JARVIS \\u2014 Conversational AI Multi-Agent System\", \"meta\": \"Dissertation, 2026\", \"description\": \"A locally-run AI executive assistant using nine specialised agents to understand and execute natural language tasks, with a benchmark comparing open-source and commercial LLMs across planning, execution, and latency. Features query-tiering latency optimisation, a DAG planner, ChromaDB/HNSW memory, an Evaluator scoring system, a financial expert sub-agent (FinEx), file-manager tooling, and Gmail/Spotify OAuth2 integration.\", \"stack\": \"Python, FastAPI, ChromaDB (HNSW), Ollama / llama3.2, multi-agent architecture, REST APIs, OAuth2 (Gmail / Spotify), SQLite, ElevenLabs TTS, benchmarking & data analysis.\"}, \"activities\": [\"Treasurer of the BNU Basketball Society. (2023-2026)\", \"Cricketer of the Year 25/26 for the BNU Cricket Team.\"]}, {\"id\": \"cedar\", \"institution\": \"Cedar College\", \"location\": \"Karachi, Pakistan\", \"qualification\": \"A Levels\", \"dates\": \"2020 - 2022\", \"subjects\": \"Mathematics, Accounting, Business, Physics\", \"activities\": [\"House Captain for Lancelot (2022).\"]}], \"experience\": [{\"id\": \"hbl\", \"company\": \"Habib Bank Limited (HBL)\", \"location\": \"Karachi, Pakistan\", \"title\": \"Artificial Intelligence Developer Intern\", \"dates\": \"March 2026 - April 2026\", \"tags\": [\"ai\", \"llm\", \"rag\", \"python\", \"nlp\", \"data\", \"fintech\", \"ui\", \"automation\"], \"context\": \"HBL (Habib Bank Limited) is Pakistan's largest bank, with presence spanning over 25 countries. Member of the A.I & R.P.A department. Worked on AI development, automation, and data workflows to deliver practical business solutions. Collaborated with stakeholders to turn requirements into scalable AI prototypes.\", \"projects\": [{\"name\": \"Financial Statements Analysis Chatbot\", \"meta\": \"HBL, 2026\", \"description\": \"A fully local chatbot for secure internal use that processes financial PDFs (text, tables, mixed-format) and enables ratio analysis, trend analysis, analytical reasoning, investor insights, and strategic reasoning, with a custom HTML/CSS UI.\", \"stack\": \"Python, LLM integration, PDF parsing (text / tables), HTML/CSS UI.\"}, {\"name\": \"RAG PDF Chatbot\", \"meta\": \"HBL, 2026\", \"description\": \"A RAG-based chatbot allowing users to upload documents and ask natural language questions, delivering intelligent search, summarisation, and context-aware responses across internal documents.\", \"stack\": \"Python, RAG pipeline, vector embeddings / retrieval, LLM integration.\"}, {\"name\": \"Excel Product Knowledge Chatbot\", \"meta\": \"HBL, 2026\", \"description\": \"A chatbot built on spreadsheet data covering HBL products, features, and services, enabling natural language queries for efficient internal product knowledge retrieval.\", \"stack\": \"Python, Streamlit, spreadsheet data processing, LLM integration.\"}]}, {\"id\": \"avanza\", \"company\": \"Avanza Solutions (Pvt) Ltd\", \"location\": \"Karachi, Pakistan\", \"title\": \"Artificial Intelligence Developer Intern\", \"dates\": \"June 2025 - July 2025\", \"tags\": [\"ai\", \"automation\", \"n8n\", \"python\", \"agents\", \"voice\", \"api\"], \"context\": \"Avanza Solutions \\u2014 a global provider of digital banking and enterprise technology solutions serving 350+ clients across 45 countries. Member of the Pre-Sales team. Designed and built AI agents from scratch for both client projects and internal company operations.\", \"lead_bullets\": [\"Developed a social media AI chatbot tailored to a client's requirements, leveraging coding and automation to improve customer engagement.\"], \"projects_intro\": \"Created and deployed multiple automated AI bots using n8n, including:\", \"projects\": [{\"name\": \"Calendar AI Bot\", \"meta\": \"Avanza, 2025\", \"description\": \"An automated calendar bot integrated with ElevenLabs for natural voice capabilities.\", \"stack\": \"n8n, ElevenLabs (TTS / voice), API integration, AI automation.\"}, {\"name\": \"HR Agent\", \"meta\": \"Avanza, 2025\", \"description\": \"An internal AI agent deployed to streamline HR operations and employee support.\", \"stack\": \"n8n, LLM integration, AI automation.\"}, {\"name\": \"Social Media AI Chatbot\", \"meta\": \"Avanza, 2025\", \"description\": \"A client-tailored chatbot leveraging coding and automation to improve customer engagement.\", \"stack\": \"LLM integration, automation, API integration.\"}], \"trail_bullets\": [\"Contributed to both coding and automation workflows, ensuring solutions were production-ready and aligned with client business goals.\", \"Collaborated with cross-functional teams (pre-sales, technical, and client-facing) to translate client requirements into AI-driven solutions.\"]}, {\"id\": \"easypaisa\", \"company\": \"EasyPaisa Digital Bank (formerly Telenor MicroFinance Bank)\", \"location\": \"Karachi, Pakistan\", \"title\": \"Intern\", \"dates\": \"July 2022 - August 2022\", \"tags\": [\"fintech\", \"finance\", \"operations\"], \"context\": \"Specific focus on developing an understanding of the microfinance industry. Placements in two departments: Treasury and Operations.\", \"groups\": [{\"name\": \"Treasury\", \"bullets\": [\"Developed an understanding towards treasury operations, money market placements.\", \"Developed an understanding towards financial forecasting & reporting covering cash management operations, including transactions, funding, and investment management.\", \"Provided support to the manager on daily interbank surveys on overnight money market placements.\"]}, {\"name\": \"Operations\", \"bullets\": [\"Developed an understanding of Banking Operations \\u2014 end to end solution & processes through review of SOPs & other documents.\", \"Developed an understanding towards KPIs defining and monitoring performance measures for success.\", \"Developed an understanding towards BRDs \\u2014 business required documents & CRs \\u2014 Change requests and associated impact of change & implementation on process improvements / user customer journey.\", \"Developed an understanding towards ORM \\u2014 Operational Risk Management frameworks & associated tools \\u2014 ARCS & IRCR and related compliance.\", \"Developed an understanding towards data management strategy for internal / external reporting.\"]}]}], \"other_projects\": {\"github\": \"github.com/abdullah-durrani\", \"projects\": [{\"name\": \"ClipForge \\u2014 AI Video Clipping Pipeline\", \"meta\": \"2026\", \"description\": \"A local, zero subscription pipeline that turns long form video into short form clips for social content programs, with transcription, LLM-based virality scoring, and automated cutting under memory safety constraints tuned for 8GB Apple Silicon.\", \"stack\": \"Python, ffmpeg, whisper.cpp, yt-dlp, Ollama (local LLM virality scoring), YouTube Data API.\"}, {\"name\": \"Job Application Management System\", \"meta\": \"2026\", \"description\": \"An automated job-application pipeline that ingests job-alert emails, parses and de-duplicates listings, scores each role against a candidate profile, and auto-tailors CVs and cover letters. n8n orchestrates Gmail ingestion, scheduling, and LLM scoring into PostgreSQL; a cockpit-style HUD tracks the pipeline; Claude in Chrome handles submission.\", \"stack\": \"n8n, FastAPI, PostgreSQL, React + Vite + TypeScript + Tailwind, Anthropic API, python-docx, LibreOffice headless, Gmail OAuth2, Claude in Chrome.\"}], \"items\": [\"Tic-Tac-Toe game with a real-time automated A.I opponent. (Python, game logic / minimax)\", \"Training of supervised and unsupervised machine learning algorithms. (Python, scikit-learn, data analysis)\", \"Multi-level 2D game built with Object-Oriented Programming. (C++/Python, OOP, game frameworks)\", \"Front-end and back-end development of a multi-page website. (HTML5, CSS3, JavaScript)\"]}};\nconst job = $('Build agent prompt').first().json;\nconst c = CV.contact;\nconst skillsFlat = CV.skills_flat || [];\nconst skillLc = skillsFlat.map(s => s.toLowerCase());\n\n// validate model's key_skills against the real list, then reorder the flat list (relevant first)\nlet keySkills = Array.isArray(d.key_skills)\n  ? d.key_skills.map(s => skillsFlat[skillLc.indexOf(String(s).toLowerCase())]).filter(Boolean)\n  : [];\nkeySkills = [...new Set(keySkills)];\n\n// --- per-job relevance ordering (deterministic, keeps exact wording, no fabrication) ---\nconst STOP = new Set(['the','and','for','with','you','your','our','this','that','will','work','team','using','build','role','job','are','was','have','has','from','into','their','they','who','what','which','able','etc','a','an','to','of','in','on','at','as']);\nconst jdText = ((job.title || '') + ' ' + (job.description || '')).toLowerCase();\nconst jdTokens = new Set(jdText.split(/[^a-z0-9+#.]+/).filter(w => w.length > 2 && !STOP.has(w)));\nfunction rel(text){ const seen = new Set(); let n = 0; for (const w of String(text||'').toLowerCase().split(/[^a-z0-9+#.]+/)) { if (w.length > 2 && !seen.has(w) && jdTokens.has(w)) { seen.add(w); n++; } } return n; }\nfunction byRel(arr, textOf){ return arr.map((x, i) => ({ x, i, s: rel(textOf(x)) })).sort((a, b) => (b.s - a.s) || (a.i - b.i)).map(o => o.x); }\n\nconst restSkills = byRel(skillsFlat.filter(s => !keySkills.includes(s)), s => s);\nconst orderedSkills = keySkills.concat(restSkills);\n\nlet summary = (typeof d.summary === 'string' && d.summary.trim()) ? d.summary.trim() : CV.summary_master;\n// guard: never let a thin/weak model summary downgrade the master one\nif (summary !== CV.summary_master && summary.replace(/\\s+/g,' ').length < Math.max(180, Math.floor(CV.summary_master.length * 0.6))) summary = CV.summary_master;\n\n// --- assemble CV markdown in the candidate's OWN layout (matches their real CV) ---\nconst L = [];\nL.push(`# ${c.name}`);\nL.push(`${c.phone} | ${c.email} | ${c.linkedin}`);\nif (c.right_to_work) L.push(`*Right to work: ${c.right_to_work}*`);\nL.push(\"\");\nL.push(summary);                          // summary as the opening paragraph, no heading\nL.push(\"\");\nL.push(\"## Technical Skills\");\nconst SK = CV.skills || {};\nconst skCats = Object.keys(SK);\nif (skCats.length) {\n  skCats.forEach(cat => { const arr = byRel(SK[cat] || [], s => s); if (arr.length) L.push(`- **${cat}:** ${arr.join(\", \")}`); });\n} else {\n  L.push(orderedSkills.join(\", \") + \".\");   // fallback to flat list if no categories defined\n}\nL.push(\"\");\n// shared renderer for a rich project entry (name / meta / description / stack)\nfunction pushProject(p){\n  L.push(`### ${p.name}`);\n  if (p.meta) L.push(`*${p.meta}*`);\n  if (p.description) L.push(p.description);\n  if (p.stack) L.push(`Stack: ${p.stack}`);\n}\nL.push(\"## Education\");\nCV.education.forEach(ed => {\n  L.push(`### ${ed.institution}, ${ed.location} \u2014 ${ed.qualification}`);\n  L.push(`*${ed.dates}${ed.grade ? '  \u00b7  ' + ed.grade : ''}*`);\n  if (ed.dissertation) {\n    if (typeof ed.dissertation === 'object') { pushProject(ed.dissertation); }\n    else { L.push(`**Dissertation:** ${ed.dissertation}`); if (ed.dissertation_skills) L.push(`Skills: ${ed.dissertation_skills}`); }\n  }\n  if (ed.subjects) L.push(`Subjects: ${ed.subjects}`);\n  (ed.activities || []).forEach(a => L.push(`- ${a}`));\n  L.push(\"\");\n});\nL.push(\"## Experience\");\n// condense a role only when it shares NONE of the candidate's skills with this JD, yet other roles do\nconst skillToks = new Set((skillsFlat||[]).reduce((a,s)=>a.concat(s.toLowerCase().split(/[^a-z0-9+#.]+/)), []).filter(w => w.length > 2));\nfunction strongRel(text){ const t = String(text||'').toLowerCase(); let n=0; const seen=new Set(); for(const w of skillToks){ if(!seen.has(w) && jdTokens.has(w) && t.includes(w)){ seen.add(w); n++; } } return n; }\nfunction expText(e){ return (e.context||'') + ' ' + (e.lead_bullets||[]).join(' ') + ' ' + (e.trail_bullets||[]).join(' ') + ' '\n  + (e.projects||[]).map(p => p.name + ' ' + (p.description||'') + ' ' + (p.stack||'')).join(' ') + ' '\n  + (Array.isArray(e.groups) ? e.groups.map(g => g.name + ' ' + (g.bullets||[]).join(' ')).join(' ') : (e.bullets||[]).join(' ')); }\nconst expStrong = CV.experience.map(e => strongRel(expText(e)));\nconst maxStrong = Math.max(0, ...expStrong);\nCV.experience.forEach((e, ei) => {\n  L.push(`### ${e.company}, ${e.location} \u2014 ${e.title}`);\n  L.push(`*${e.dates}*`);\n  if (e.context) L.push(e.context);\n  // condense an off-topic role (no shared skills with this JD) while other roles are on-topic\n  const condense = CV.experience.length > 1 && maxStrong > 0 && expStrong[ei] === 0;\n  if (!condense) (e.lead_bullets || []).forEach(b => L.push(`- ${b}`));\n  if (Array.isArray(e.projects) && e.projects.length) {\n    if (e.projects_intro && !condense) L.push(e.projects_intro);\n    const ps = byRel(e.projects, p => p.name + ' ' + (p.description||'') + ' ' + (p.stack||''));\n    (condense ? ps.slice(0,1) : ps).forEach(p => pushProject(p));\n  }\n  if (Array.isArray(e.groups)) {\n    if (condense) {\n      byRel(e.groups.reduce((a,g)=>a.concat(g.bullets||[]), []), b => b).slice(0,2).forEach(b => L.push(`- ${b}`));\n    } else {\n      byRel(e.groups, g => g.name + ' ' + (g.bullets||[]).join(' ')).forEach(g => { L.push(`**${g.name}**`); byRel(g.bullets||[], b => b).forEach(b => L.push(`- ${b}`)); });\n    }\n  } else if (Array.isArray(e.bullets)) {\n    const bs = byRel(e.bullets, b => b);\n    (condense ? bs.slice(0,2) : bs).forEach(b => L.push(`- ${b}`));\n  }\n  if (!condense) (e.trail_bullets || []).forEach(b => L.push(`- ${b}`));\n  L.push(\"\");\n});\n// Other Projects: rich entries (e.g. ClipForge) ordered by relevance, then the GitHub one-liners\nconst op = CV.other_projects || {};\nconst opProjects = byRel(op.projects || [], p => p.name + ' ' + (p.description||'') + ' ' + (p.stack||''));\nif (opProjects.length || (op.items || []).length) {\n  L.push(\"## Other Projects\");\n  if (op.github) L.push(`GitHub: ${op.github}`);\n  opProjects.forEach(p => pushProject(p));\n  (op.items || []).forEach(p => L.push(`- ${p}`));\n  L.push(\"\");\n}\nconst cv_md = L.join(\"\\n\").replace(/\\n+$/, \"\");\n\n// --- cover letter: LLM body + deterministic header/greeting/signature (matches template) ---\nlet body = (typeof d.cover_letter === 'string' ? d.cover_letter : '').trim();\nbody = body.replace(/^\\s*dear[^\\n]*\\n+/i, '');                               // strip any greeting the model added\nbody = body.replace(/\\n+\\s*(sincerely|kind regards|best regards|yours (sincerely|faithfully)|regards|warm regards)[\\s,]*[\\s\\S]*$/i, ''); // strip sign-off onward\nbody = body.replace(/\\[[^\\]]*\\]/g, '').trim();                               // remove any [placeholders]\nif (!body) {\n  body = `I am writing to apply for the ${job.title || 'role'} at ${job.company || 'your organisation'}. ${CV.summary_master}\\n\\nMy hands-on experience building production AI systems, combined with my BSc in Computer Science with Artificial Intelligence, has prepared me to contribute from day one. I would welcome the chance to discuss how my background fits this role.`;\n}\nconst today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });\nconst cover_md = [\n  `# ${c.name}`,\n  `${c.phone} | ${c.email}`,\n  today,\n  \"\",\n  `**Subject: Application for ${job.title || 'role'}${job.company ? ' at ' + job.company : ''}**`,\n  \"\",\n  \"Dear Hiring Team,\",\n  \"\",\n  body,\n  \"\",\n  \"Sincerely,\",\n  c.name\n].join(\"\\n\");\n\n// clean, markdown-free text for Google Docs (no * or # symbols)\nfunction mdToPlain(s){return String(s||'').split('\\n').map(function(raw){\n  if(/^### /.test(raw)) return raw.slice(4).replace(/\\*\\*(.+?)\\*\\*/g,'$1');\n  if(/^## /.test(raw)) return raw.slice(3).toUpperCase();\n  if(/^# /.test(raw)) return raw.slice(2);\n  if(/^- /.test(raw)) return '\u2022 ' + raw.slice(2).replace(/\\*\\*(.+?)\\*\\*/g,'$1');\n  return raw.replace(/\\*\\*(.+?)\\*\\*/g,'$1').replace(/^\\*([^*].*?)\\*$/,'$1');\n}).join('\\n');}\nconst cv_txt = mdToPlain(cv_md);\nconst cover_txt = mdToPlain(cover_md);\n\nconst kw = Array.isArray(d.matched_keywords) ? d.matched_keywords.join(', ') : '';\nconst gaps = Array.isArray(d.gaps) ? d.gaps.map(x => String(x).trim()).filter(Boolean).slice(0, 3) : [];\nconst suggestions = Array.isArray(d.suggestions) ? d.suggestions.map(x => String(x).trim()).filter(Boolean).slice(0, 3) : [];\nconst fit = (typeof d.fit_score === 'number') ? d.fit_score : (/^\\d{1,3}$/.test(String(d.fit_score)) ? parseInt(d.fit_score, 10) : '');\n\n// --- missing_keywords = honest ATS gaps: keep ONLY terms the candidate does NOT already have ---\nconst haveLc = skillLc.slice();\nconst missingKw = (Array.isArray(d.missing_keywords) ? d.missing_keywords : [])\n  .map(x => String(x).trim()).filter(Boolean)\n  .filter(x => { const l = x.toLowerCase(); return !haveLc.some(s => s === l || s.includes(l) || l.includes(s)); })\n  .filter((x, i, a) => a.findIndex(y => y.toLowerCase() === x.toLowerCase()) === i)\n  .slice(0, 8);\n\n// --- recruiter hook message: strip any greeting/sign-off/placeholders the model added; deterministic fallback ---\nlet recruiterMsg = (typeof d.recruiter_msg === 'string' ? d.recruiter_msg : '').trim();\nrecruiterMsg = recruiterMsg.replace(/^\\s*(hi|hello|hey|dear)\\b[^\\n]*\\n+/i, '');\nrecruiterMsg = recruiterMsg.replace(/\\n+\\s*(thanks|thank you|best|kind regards|warm regards|regards|cheers|sincerely)\\b[\\s,]*[\\s\\S]*$/i, '');\nrecruiterMsg = recruiterMsg.replace(/\\[[^\\]]*\\]/g, '').trim();\nif (!recruiterMsg) {\n  recruiterMsg = `I came across the ${job.title || 'role'}${job.company ? ' at ' + job.company : ''} and it lines up closely with the AI systems I build. Most recently I built a fully local financial-document analysis chatbot during my AI internship at HBL (Pakistan's largest bank), using Python, LLMs and RAG. I'm finishing a BSc in Computer Science with Artificial Intelligence and would genuinely like to learn more about the team. Would you be open to a quick chat?`;\n}\n// did the model actually return usable tailoring? judge from the FINAL validated values, not raw placeholders.\nconst modelCover = (typeof d.cover_letter === 'string' && d.cover_letter.trim().length > 40);\nconst tailored = ((summary && summary !== CV.summary_master) || keySkills.length > 0 || (kw && kw.length > 0) || missingKw.length > 0 || modelCover) ? 'yes' : 'no';\nreturn [{ json: {\n  dedupe_key: job.dedupe_key, title: job.title, company: job.company,\n  location_bucket: job.location, url: job.url, engine: job.engine,\n  fit_score: fit, fit_reason: d.fit_reason || '', matched_keywords: kw,\n  key_skills: keySkills.join(', '),\n  gaps: gaps.join(' | '), suggestions: suggestions.join(' | '),\n  missing_keywords: missingKw.join(', '), recruiter_msg: recruiterMsg, tailored,\n  cv_md, cover_md, cv_txt, cover_txt,\n  cv_title: 'CV \u2014 ' + (job.company || 'Company') + ' \u2014 ' + (job.title || 'Role') + ' \u2014 Abdullah Khan Durrani',\n  cover_title: 'Cover Letter \u2014 ' + (job.company || 'Company') + ' \u2014 ' + (job.title || 'Role') + ' \u2014 Abdullah Khan Durrani',\n  applied_date: new Date().toISOString().slice(0, 10), status: 'applying'\n} }];\n"
+      },
+      "id": "deb4a65e-a860-4736-aad0-1c8be9ffaa9d",
+      "name": "Parse & assemble CV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "title": "={{ $('Parse & assemble CV').item.json.cv_title }}",
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.DRIVE_FOLDER_ID || 'root' }}",
+          "mode": "id"
+        }
+      },
+      "id": "849e8fe2-841d-439c-8ba8-e7266724667b",
+      "name": "Create CV doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        -60
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "REPLACE_GDOCS_CRED",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id || $json.documentId }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Parse & assemble CV').item.json.cv_txt }}"
+            }
+          ]
+        }
+      },
+      "id": "d16a4e69-58dd-4287-850c-c70c3d96688f",
+      "name": "Insert CV text",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        -60
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "REPLACE_GDOCS_CRED",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Create CV doc').item.json.id || $('Create CV doc').item.json.documentId }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "id": "aa0fab76-491f-4de2-aeb5-589b4cbba116",
+      "name": "Share CV",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1520,
+        -60
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_GDRIVE_CRED",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "title": "={{ $('Parse & assemble CV').item.json.cover_title }}",
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.DRIVE_FOLDER_ID || 'root' }}",
+          "mode": "id"
+        }
+      },
+      "id": "5ccb8760-5251-4cb1-9f46-e956ef80a7c1",
+      "name": "Create cover doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1080,
+        220
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "REPLACE_GDOCS_CRED",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id || $json.documentId }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ $('Parse & assemble CV').item.json.cover_txt }}"
+            }
+          ]
+        }
+      },
+      "id": "f99ea97b-5624-4018-a597-beb0c0cbe566",
+      "name": "Insert cover text",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        220
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "REPLACE_GDOCS_CRED",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Create cover doc').item.json.id || $('Create cover doc').item.json.documentId }}",
+          "mode": "id"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "anyone"
+          }
+        },
+        "options": {}
+      },
+      "id": "35cec802-9b33-4a81-b170-ee9c177adf79",
+      "name": "Share cover",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1520,
+        220
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "REPLACE_GDRIVE_CRED",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.JOBS_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Pipeline",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "dedupe_key": "={{ $('Parse & assemble CV').item.json.dedupe_key }}",
+            "title": "={{ $('Parse & assemble CV').item.json.title }}",
+            "company": "={{ $('Parse & assemble CV').item.json.company }}",
+            "location_bucket": "={{ $('Parse & assemble CV').item.json.location_bucket }}",
+            "url": "={{ $('Parse & assemble CV').item.json.url }}",
+            "status": "cv_ready",
+            "tailored_cv": "={{ ($('Create CV doc').item.json.id || $('Create CV doc').item.json.documentId) ? ('https://docs.google.com/document/d/' + ($('Create CV doc').item.json.id || $('Create CV doc').item.json.documentId) + '/edit') : '' }}",
+            "cover_letter": "={{ ($('Create cover doc').item.json.id || $('Create cover doc').item.json.documentId) ? ('https://docs.google.com/document/d/' + ($('Create cover doc').item.json.id || $('Create cover doc').item.json.documentId) + '/edit') : '' }}",
+            "applied_date": "={{ $('Parse & assemble CV').item.json.applied_date }}",
+            "notes": "={{ ($('Parse & assemble CV').item.json.tailored === 'no' ? '\u26a0 TAILORING FELL BACK (model returned no/invalid JSON \u2014 master CV used as-is) | ' : '') + '[' + $('Parse & assemble CV').item.json.engine + '] Fit ' + $('Parse & assemble CV').item.json.fit_score + ': ' + $('Parse & assemble CV').item.json.fit_reason + ' | Keywords: ' + $('Parse & assemble CV').item.json.matched_keywords + ' | Gaps: ' + $('Parse & assemble CV').item.json.gaps + ' | Tips: ' + $('Parse & assemble CV').item.json.suggestions + ' | Missing: ' + $('Parse & assemble CV').item.json.missing_keywords }}",
+            "tailored": "={{ $('Parse & assemble CV').item.json.tailored }}",
+            "missing_keywords": "={{ $('Parse & assemble CV').item.json.missing_keywords }}",
+            "recruiter_msg": "={{ $('Parse & assemble CV').item.json.recruiter_msg }}",
+            "cv_md": "={{ $('Parse & assemble CV').item.json.cv_md }}",
+            "cover_md": "={{ $('Parse & assemble CV').item.json.cover_md }}"
+          },
+          "matchingColumns": [
+            "dedupe_key"
+          ]
+        },
+        "options": {}
+      },
+      "id": "b23dc58c-058b-43a3-b540-e3e0d4291d64",
+      "name": "Save to Pipeline",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1740,
+        80
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_SHEETS_CRED",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok:true, dedupe_key: $('Parse & assemble CV').item.json.dedupe_key, title: $('Parse & assemble CV').item.json.title, company: $('Parse & assemble CV').item.json.company, location_bucket: $('Parse & assemble CV').item.json.location_bucket, url: $('Parse & assemble CV').item.json.url, engine: $('Parse & assemble CV').item.json.engine, fit_score: $('Parse & assemble CV').item.json.fit_score, fit_reason: $('Parse & assemble CV').item.json.fit_reason, matched_keywords: $('Parse & assemble CV').item.json.matched_keywords, gaps: $('Parse & assemble CV').item.json.gaps, suggestions: $('Parse & assemble CV').item.json.suggestions, missing_keywords: $('Parse & assemble CV').item.json.missing_keywords, recruiter_msg: $('Parse & assemble CV').item.json.recruiter_msg, tailored: $('Parse & assemble CV').item.json.tailored, applied_date: $('Parse & assemble CV').item.json.applied_date, status: 'cv_ready', cv_md: $('Parse & assemble CV').item.json.cv_md, cover_md: $('Parse & assemble CV').item.json.cover_md }) }}",
+        "options": {}
+      },
+      "id": "cb588c5c-0dda-4ded-8e9b-51ca4b5ca936",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        -260
+      ]
+    }
+  ],
+  "connections": {
+    "Apply webhook": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Sample job (test)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample job (test)": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Build agent prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build agent prompt": {
+      "main": [
+        [
+          {
+            "node": "Premium?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Premium?": {
+      "main": [
+        [
+          {
+            "node": "Premium: Claude",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Local: llama3.2:3b",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Premium: Claude": {
+      "main": [
+        [
+          {
+            "node": "Parse & assemble CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local: llama3.2:3b": {
+      "main": [
+        [
+          {
+            "node": "Parse & assemble CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse & assemble CV": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create CV doc",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create cover doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create CV doc": {
+      "main": [
+        [
+          {
+            "node": "Insert CV text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert CV text": {
+      "main": [
+        [
+          {
+            "node": "Share CV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create cover doc": {
+      "main": [
+        [
+          {
+            "node": "Insert cover text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert cover text": {
+      "main": [
+        [
+          {
+            "node": "Share cover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share CV": {
+      "main": [
+        [
+          {
+            "node": "Save to Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share cover": {
+      "main": [
+        [
+          {
+            "node": "Save to Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

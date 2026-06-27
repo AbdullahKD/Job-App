@@ -1,0 +1,260 @@
+{
+  "name": "Job HUD \u2014 Actions (mark applied / pipeline status)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mark-applied",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "7b0fe8c0-a344-4bfd-b1f0-3eddd618df58",
+      "name": "Mark applied (POST /mark-applied)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -280,
+        -120
+      ],
+      "webhookId": "506f6b40-17e5-4b2c-a725-c67f1500d2fb"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst b = $json.body || $json;\nreturn [{ json: {\n  dedupe_key: b.dedupe_key || '',\n  status: b.status || 'applied',\n  title: b.title || '', company: b.company || '',\n  location_bucket: b.location_bucket || b.location || '', url: b.url || ''\n} }];\n"
+      },
+      "id": "08ea253c-a5e4-4c7c-a539-3ef7dddd081b",
+      "name": "Normalise (jobs)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1ptcU1E8rsAIdhd49DiFcCsHZjNmUcD1B_IgRrL0RFaI",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Jobs",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "dedupe_key": "={{ $json.dedupe_key }}",
+            "status": "={{ $json.status }}",
+            "title": "={{ $json.title }}",
+            "company": "={{ $json.company }}",
+            "location_bucket": "={{ $json.location_bucket }}",
+            "url": "={{ $json.url }}"
+          },
+          "matchingColumns": [
+            "dedupe_key"
+          ]
+        },
+        "options": {}
+      },
+      "id": "0dbcab17-cf2a-4beb-9043-5e6d93c130f4",
+      "name": "Set Jobs status",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        200,
+        -120
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_SHEETS_CRED",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok:true, dedupe_key: $json.dedupe_key, status: $json.status }) }}",
+        "options": {}
+      },
+      "id": "92b4605d-c350-4e6b-ba39-50189b1d6539",
+      "name": "Respond (jobs)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        440,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pipeline-status",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "9862d985-396b-4fa4-bda0-599466d0e900",
+      "name": "Pipeline status (POST /pipeline-status)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -280,
+        160
+      ],
+      "webhookId": "5a978c15-d5b5-4d44-b949-33e0aed45ed9"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "\nconst b = $json.body || $json;\nreturn [{ json: {\n  dedupe_key: b.dedupe_key || '',\n  status: b.status || 'submitted',\n  title: b.title || '', company: b.company || '', location_bucket: b.location_bucket || b.location || ''\n} }];\n"
+      },
+      "id": "735dbf1b-ca71-4da7-aa4b-7cc8677d7cef",
+      "name": "Normalise (pipeline)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1ptcU1E8rsAIdhd49DiFcCsHZjNmUcD1B_IgRrL0RFaI",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Pipeline",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "dedupe_key": "={{ $json.dedupe_key }}",
+            "status": "={{ $json.status }}",
+            "title": "={{ $json.title }}",
+            "company": "={{ $json.company }}",
+            "location_bucket": "={{ $json.location_bucket }}"
+          },
+          "matchingColumns": [
+            "dedupe_key"
+          ]
+        },
+        "options": {}
+      },
+      "id": "72aba77d-574b-443f-b053-84f46f8c9add",
+      "name": "Set Pipeline status",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        200,
+        160
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_SHEETS_CRED",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok:true, dedupe_key: $json.dedupe_key, status: $json.status }) }}",
+        "options": {}
+      },
+      "id": "179926fe-19b0-41d7-b8fc-d246b879484b",
+      "name": "Respond (pipeline)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        440,
+        160
+      ]
+    }
+  ],
+  "connections": {
+    "Mark applied (POST /mark-applied)": {
+      "main": [
+        [
+          {
+            "node": "Normalise (jobs)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise (jobs)": {
+      "main": [
+        [
+          {
+            "node": "Set Jobs status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Jobs status": {
+      "main": [
+        [
+          {
+            "node": "Respond (jobs)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline status (POST /pipeline-status)": {
+      "main": [
+        [
+          {
+            "node": "Normalise (pipeline)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise (pipeline)": {
+      "main": [
+        [
+          {
+            "node": "Set Pipeline status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Pipeline status": {
+      "main": [
+        [
+          {
+            "node": "Respond (pipeline)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

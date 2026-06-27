@@ -1,0 +1,171 @@
+{
+  "contact": {
+    "name": "Abdullah Khan Durrani",
+    "phone": "(+44) 07385 929077",
+    "email": "Abdullah.Durrani2010@gmail.com",
+    "linkedin": "linkedin.com/in/abdullah-khan-durrani-4381162a9",
+    "github": "github.com/abdullah-durrani",
+    "location": "United Kingdom",
+    "right_to_work": "Eligible to work in the UK via the Graduate Route (2-year post-study work visa); open to roles with or without visa sponsorship — not limited to sponsoring employers."
+  },
+  "headline": "AI & Full-Stack Developer",
+  "summary_master": "AI and Full-Stack Developer with hands-on experience building production-grade, locally hosted AI systems for one of Pakistan's largest banks. Skilled in Python, LLMs, RAG pipelines, and end-to-end web development — with a track record of turning complex requirements into working AI tools from the ground up. Currently pursuing a BSc in Computer Science with Artificial Intelligence at Buckinghamshire New University, complemented by two AI internships and a growing portfolio of deployed projects. Driven by a genuine passion for building intelligent systems that solve real problems.",
+  "skills": {
+    "Languages": ["Python", "C++", "JavaScript", "TypeScript", "SQL", "HTML5", "CSS3", "Bash"],
+    "AI & LLMs": ["Large Language Models (LLMs)", "RAG pipelines", "Multi-agent architectures", "Prompt engineering", "Ollama", "llama3.2", "whisper.cpp", "ChromaDB", "sentence-transformers", "Anthropic API", "OpenAI API", "ElevenLabs TTS", "Supervised & unsupervised ML"],
+    "Backend & Data": ["FastAPI", "REST API design & integration", "Streamlit", "PostgreSQL", "SQLite", "ffmpeg", "yt-dlp", "pdfplumber", "OAuth2 (Gmail / Spotify / Google APIs)", "Web scraping (BeautifulSoup4 / lxml)"],
+    "Frontend": ["React", "Vite", "Tailwind CSS", "UI/UX development", "Dashboard / HUD design", "Website design", "Data manipulation and presentation"],
+    "Automation & Tooling": ["n8n workflow automation", "AI automation", "Git/GitHub", "Homebrew", "Ruff", "launchd / cron scheduling", "Claude in Chrome", "Local LLM inference on Apple Silicon (MPS)"]
+  },
+  "skills_flat": [
+    "Python", "C++", "JavaScript", "TypeScript", "SQL", "HTML5", "CSS3", "Bash",
+    "Large Language Models (LLMs)", "RAG pipelines", "Multi-agent architectures", "Prompt engineering", "Ollama", "llama3.2", "whisper.cpp", "ChromaDB", "sentence-transformers", "Anthropic API", "OpenAI API", "ElevenLabs TTS", "Supervised & unsupervised ML",
+    "FastAPI", "REST API design & integration", "Streamlit", "PostgreSQL", "SQLite", "ffmpeg", "yt-dlp", "pdfplumber", "OAuth2 (Gmail / Spotify / Google APIs)", "Web scraping (BeautifulSoup4 / lxml)",
+    "React", "Vite", "Tailwind CSS", "UI/UX development", "Dashboard / HUD design", "Website design", "Data manipulation and presentation",
+    "n8n workflow automation", "AI automation", "Git/GitHub", "Homebrew", "Ruff", "launchd / cron scheduling", "Claude in Chrome", "Local LLM inference on Apple Silicon (MPS)"
+  ],
+  "education": [
+    {
+      "id": "bnu",
+      "institution": "Buckinghamshire New University",
+      "location": "UK",
+      "qualification": "BSc (Hons) Computer Science with Artificial Intelligence",
+      "dates": "2023 - Present",
+      "grade": "Predicted Grade: 2:1",
+      "dissertation": {
+        "name": "JARVIS — Conversational AI Multi-Agent System",
+        "meta": "Dissertation, 2026",
+        "description": "A locally-run AI executive assistant using nine specialised agents to understand and execute natural language tasks, with a benchmark comparing open-source and commercial LLMs across planning, execution, and latency. Features query-tiering latency optimisation, a DAG planner, ChromaDB/HNSW memory, an Evaluator scoring system, a financial expert sub-agent (FinEx), file-manager tooling, and Gmail/Spotify OAuth2 integration.",
+        "stack": "Python, FastAPI, ChromaDB (HNSW), Ollama / llama3.2, multi-agent architecture, REST APIs, OAuth2 (Gmail / Spotify), SQLite, ElevenLabs TTS, benchmarking & data analysis."
+      },
+      "activities": ["Treasurer of the BNU Basketball Society. (2023-2026)", "Cricketer of the Year 25/26 for the BNU Cricket Team."]
+    },
+    {
+      "id": "cedar",
+      "institution": "Cedar College",
+      "location": "Karachi, Pakistan",
+      "qualification": "A Levels",
+      "dates": "2020 - 2022",
+      "subjects": "Mathematics, Accounting, Business, Physics",
+      "activities": ["House Captain for Lancelot (2022)."]
+    }
+  ],
+  "experience": [
+    {
+      "id": "hbl",
+      "company": "Habib Bank Limited (HBL)",
+      "location": "Karachi, Pakistan",
+      "title": "Artificial Intelligence Developer Intern",
+      "dates": "March 2026 - April 2026",
+      "tags": ["ai", "llm", "rag", "python", "nlp", "data", "fintech", "ui", "automation"],
+      "context": "HBL (Habib Bank Limited) is Pakistan's largest bank, with presence spanning over 25 countries. Member of the A.I & R.P.A department. Worked on AI development, automation, and data workflows to deliver practical business solutions. Collaborated with stakeholders to turn requirements into scalable AI prototypes.",
+      "projects": [
+        {
+          "name": "Financial Statements Analysis Chatbot",
+          "meta": "HBL, 2026",
+          "description": "A fully local chatbot for secure internal use that processes financial PDFs (text, tables, mixed-format) and enables ratio analysis, trend analysis, analytical reasoning, investor insights, and strategic reasoning, with a custom HTML/CSS UI.",
+          "stack": "Python, LLM integration, PDF parsing (text / tables), HTML/CSS UI."
+        },
+        {
+          "name": "RAG PDF Chatbot",
+          "meta": "HBL, 2026",
+          "description": "A RAG-based chatbot allowing users to upload documents and ask natural language questions, delivering intelligent search, summarisation, and context-aware responses across internal documents.",
+          "stack": "Python, RAG pipeline, vector embeddings / retrieval, LLM integration."
+        },
+        {
+          "name": "Excel Product Knowledge Chatbot",
+          "meta": "HBL, 2026",
+          "description": "A chatbot built on spreadsheet data covering HBL products, features, and services, enabling natural language queries for efficient internal product knowledge retrieval.",
+          "stack": "Python, Streamlit, spreadsheet data processing, LLM integration."
+        }
+      ]
+    },
+    {
+      "id": "avanza",
+      "company": "Avanza Solutions (Pvt) Ltd",
+      "location": "Karachi, Pakistan",
+      "title": "Artificial Intelligence Developer Intern",
+      "dates": "June 2025 - July 2025",
+      "tags": ["ai", "automation", "n8n", "python", "agents", "voice", "api"],
+      "context": "Avanza Solutions — a global provider of digital banking and enterprise technology solutions serving 350+ clients across 45 countries. Member of the Pre-Sales team. Designed and built AI agents from scratch for both client projects and internal company operations.",
+      "lead_bullets": ["Developed a social media AI chatbot tailored to a client's requirements, leveraging coding and automation to improve customer engagement."],
+      "projects_intro": "Created and deployed multiple automated AI bots using n8n, including:",
+      "projects": [
+        {
+          "name": "Calendar AI Bot",
+          "meta": "Avanza, 2025",
+          "description": "An automated calendar bot integrated with ElevenLabs for natural voice capabilities.",
+          "stack": "n8n, ElevenLabs (TTS / voice), API integration, AI automation."
+        },
+        {
+          "name": "HR Agent",
+          "meta": "Avanza, 2025",
+          "description": "An internal AI agent deployed to streamline HR operations and employee support.",
+          "stack": "n8n, LLM integration, AI automation."
+        },
+        {
+          "name": "Social Media AI Chatbot",
+          "meta": "Avanza, 2025",
+          "description": "A client-tailored chatbot leveraging coding and automation to improve customer engagement.",
+          "stack": "LLM integration, automation, API integration."
+        }
+      ],
+      "trail_bullets": [
+        "Contributed to both coding and automation workflows, ensuring solutions were production-ready and aligned with client business goals.",
+        "Collaborated with cross-functional teams (pre-sales, technical, and client-facing) to translate client requirements into AI-driven solutions."
+      ]
+    },
+    {
+      "id": "easypaisa",
+      "company": "EasyPaisa Digital Bank (formerly Telenor MicroFinance Bank)",
+      "location": "Karachi, Pakistan",
+      "title": "Intern",
+      "dates": "July 2022 - August 2022",
+      "tags": ["fintech", "finance", "operations"],
+      "context": "Specific focus on developing an understanding of the microfinance industry. Placements in two departments: Treasury and Operations.",
+      "groups": [
+        {
+          "name": "Treasury",
+          "bullets": [
+            "Developed an understanding towards treasury operations, money market placements.",
+            "Developed an understanding towards financial forecasting & reporting covering cash management operations, including transactions, funding, and investment management.",
+            "Provided support to the manager on daily interbank surveys on overnight money market placements."
+          ]
+        },
+        {
+          "name": "Operations",
+          "bullets": [
+            "Developed an understanding of Banking Operations — end to end solution & processes through review of SOPs & other documents.",
+            "Developed an understanding towards KPIs defining and monitoring performance measures for success.",
+            "Developed an understanding towards BRDs — business required documents & CRs — Change requests and associated impact of change & implementation on process improvements / user customer journey.",
+            "Developed an understanding towards ORM — Operational Risk Management frameworks & associated tools — ARCS & IRCR and related compliance.",
+            "Developed an understanding towards data management strategy for internal / external reporting."
+          ]
+        }
+      ]
+    }
+  ],
+  "other_projects": {
+    "github": "github.com/abdullah-durrani",
+    "projects": [
+      {
+        "name": "ClipForge — AI Video Clipping Pipeline",
+        "meta": "2026",
+        "description": "A local, zero subscription pipeline that turns long form video into short form clips for social content programs, with transcription, LLM-based virality scoring, and automated cutting under memory safety constraints tuned for 8GB Apple Silicon.",
+        "stack": "Python, ffmpeg, whisper.cpp, yt-dlp, Ollama (local LLM virality scoring), YouTube Data API."
+      },
+      {
+        "name": "Job Application Management System",
+        "meta": "2026",
+        "description": "An automated job-application pipeline that ingests job-alert emails, parses and de-duplicates listings, scores each role against a candidate profile, and auto-tailors CVs and cover letters. n8n orchestrates Gmail ingestion, scheduling, and LLM scoring into PostgreSQL; a cockpit-style HUD tracks the pipeline; Claude in Chrome handles submission.",
+        "stack": "n8n, FastAPI, PostgreSQL, React + Vite + TypeScript + Tailwind, Anthropic API, python-docx, LibreOffice headless, Gmail OAuth2, Claude in Chrome."
+      }
+    ],
+    "items": [
+      "Tic-Tac-Toe game with a real-time automated A.I opponent. (Python, game logic / minimax)",
+      "Training of supervised and unsupervised machine learning algorithms. (Python, scikit-learn, data analysis)",
+      "Multi-level 2D game built with Object-Oriented Programming. (C++/Python, OOP, game frameworks)",
+      "Front-end and back-end development of a multi-page website. (HTML5, CSS3, JavaScript)"
+    ]
+  }
+}
